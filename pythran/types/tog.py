@@ -172,6 +172,9 @@ def TupleTrait(of_types):
 
 
 ListTrait = TypeOperator('list', [])
+SortedDictTrait = TypeOperator('sorteddict', [])
+SortedListTrait = TypeOperator('sortedlist', [])
+SortedSetTrait = TypeOperator('sortedset', [])
 SetTrait = TypeOperator('set', [])
 DictTrait = TypeOperator('dict', [])
 StrTrait = TypeOperator('str', [])
@@ -193,6 +196,21 @@ def File():
 def List(of_type):
     return Collection(Traits([ListTrait, LenTrait, SliceTrait]),
                       Integer(), of_type, of_type)
+
+
+def SortedDict(key_type, value_type):
+    return Collection(Traits([SortedDictTrait, LenTrait, NoSliceTrait]),
+                      key_type, value_type, key_type)
+
+
+def SortedList(of_type):
+    return Collection(Traits([SortedListTrait, LenTrait, SliceTrait]),
+                      Integer(), of_type, of_type)
+
+
+def SortedSet(of_type):
+    return Collection(Traits([SortedSetTrait, LenTrait, NoSliceTrait]),
+                      InvalidKey, of_type, of_type)
 
 
 def Set(of_type):
@@ -437,6 +455,15 @@ def tr(t):
 
         elif isinstance(t, typing.List):
             return List(rec_tr(t.__args__[0], env))
+
+        elif isinstance(t, typing.SortedDict):
+            return SortedDict(rec_tr(t.__args__[0], env), rec_tr(t.__args__[1], env))
+
+        elif isinstance(t, typing.SortedList):
+            return SortedList(rec_tr(t.__args__[0], env))
+
+        elif isinstance(t, typing.SortedSet):
+            return SortedSet(rec_tr(t.__args__[0], env))
 
         elif isinstance(t, typing.Optional):
             return OptionType(rec_tr(t.__args__[0], env))

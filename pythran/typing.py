@@ -28,6 +28,24 @@ class ListMeta(type):
         return List(item)
 
 
+class SortedDictMeta(type):
+
+    def __getitem__(cls, item):
+        return SortedDict(item)
+
+
+class SortedListMeta(type):
+
+    def __getitem__(cls, item):
+        return SortedList(item)
+
+
+class SortedSetMeta(type):
+
+    def __getitem__(cls, item):
+        return SortedSet(item)
+
+
 class TypeMeta(type):
 
     def __getitem__(cls, item):
@@ -101,6 +119,18 @@ class Set(TypeBase, metaclass=SetMeta):
 
 
 class List(TypeBase, metaclass=ListMeta):
+    pass
+
+
+class SortedDict(TypeBase, metaclass=SortedDictMeta):
+    pass
+
+
+class SortedList(TypeBase, metaclass=SortedListMeta):
+    pass
+
+
+class SortedSet(TypeBase, metaclass=SortedSetMeta):
     pass
 
 

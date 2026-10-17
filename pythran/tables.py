@@ -9,6 +9,7 @@ import sys
 
 from pythran.typing import Dict, Set, List, TypeVar, Union, Optional, NDArray
 from pythran.typing import Generator, Fun, Tuple, Iterable, Sized, File
+from pythran.typing import SortedList, SortedDict, SortedSet
 
 from pythran.conversion import to_ast, ToNotEval
 from pythran.intrinsic import Class
@@ -391,6 +392,119 @@ CLASSES = {
             signature=Fun[[Set[T0], Set[T0]], bool]),
         "issubset": ConstMethodIntr(
             signature=Fun[[Set[T0], Set[T0]], bool]),
+    },
+    "SortedDict": {
+        "fromkeys": ConstFunctionIntr(
+            signature=Union[
+                Fun[[Iterable[T0]], Dict[T0, Optional[T1]]],
+                Fun[[Iterable[T0], T1], Dict[T0, T1]],
+            ],
+        ),
+        "clear": MethodIntr(signature=Fun[[Dict[T0, T1]], None]),
+        "copy": ConstMethodIntr(
+            signature=Fun[[Dict[T0, T1]], Dict[T0, T1]]),
+        "get": ConstMethodIntr(
+            signature=Union[
+                Fun[[Dict[T0, T1], T0], Optional[T1]],
+                Fun[[Dict[T0, T1], T0, T1], T1],
+            ],
+        ),
+        "items": ConstMethodIntr(
+            signature=Fun[[Dict[T0, T1]], List[Tuple[T0, T1]]]),
+        "keys": ConstMethodIntr(signature=Fun[[Dict[T0, T1]], List[T0]]),
+        "pop": MethodIntr(
+            signature=Union[
+                Fun[[Dict[T0, T1], T0], T1],
+                Fun[[Dict[T0, T1], T0, T1], T1],
+            ]
+        ),
+        "peekitem": MethodIntr(
+            signature=Fun[[Dict[T0, T1]], Tuple[T0, T1]]),
+        "popitem": MethodIntr(
+            signature=Fun[[Dict[T0, T1]], Tuple[T0, T1]]),
+        "setdefault": MethodIntr(
+            signature=Union[
+                Fun[[Dict[T0, T1], T0, T1], T1],
+                Fun[[Dict[T0, T1], T0], T1]
+            ],
+            return_alias=lambda args: {
+                ast.Subscript(arg0, arg1, ast.Load())
+                              for arg0 in args[0]
+                              for arg1 in args[1]
+            }.union(args[2] if len(args) == 3 else set())
+        ),
+        "update": MethodIntr(update_effects),
+        "values": ConstMethodIntr(signature=Fun[[Dict[T0, T1]], List[T1]]),
+    },
+    "SortedList": {
+        "add": MethodIntr(signature=Fun[[SortedList[T0], T0], None]),
+        "bisect_left": MethodIntr(signature=Fun[[SortedList[T0], T0], int]),
+        "bisect_right": MethodIntr(signature=Fun[[SortedList[T0], T0], int]),
+        "clear": MethodIntr(signature=Fun[[SortedList[T0]], None]),
+        "count": ConstMethodIntr(signature=Fun[[SortedList[T0], T0], int]),
+        "copy": ConstMethodIntr(signature=Fun[[SortedList[T0]], SortedList[T0]]),
+        "discard": MethodIntr(signature=Fun[[SortedList[T0], T0], None]),
+        "index": ConstMethodIntr(
+            signature=Union[
+                Fun[[SortedList[T0], T0], int],
+                Fun[[SortedList[T0], T0, int], int],
+                Fun[[SortedList[T0], T0, int, int], int],
+            ],
+            return_range=interval.positive_values
+        ),
+        "pop": MethodIntr(
+            signature=Union[
+                Fun[[SortedList[T0]], T0],
+                Fun[[SortedList[T0], int], T0],
+            ],
+        ),
+        "remove": MethodIntr(signature=Fun[[SortedList[T0], T0], None]),
+        "update": MethodIntr(update_effects),
+    },
+    "SortedSet": {
+        "add": MethodIntr(signature=Fun[[SortedSet[T0], T0], None]),
+        "clear": MethodIntr(signature=Fun[[SortedSet[T0]], None]),
+        "pop": MethodIntr(signature=Fun[[SortedSet[T0]], None]),
+        "copy": ConstMethodIntr(signature=Fun[[SortedSet[T0]], Iterable[T0]]),
+        "count": ConstMethodIntr(signature=Fun[[SortedSet[T0]], Iterable[T0]]),
+        "discard": MethodIntr(signature=Fun[[SortedSet[T0], T0], None]),
+        "remove": MethodIntr(signature=Fun[[SortedSet[T0], T0], None]),
+        "union": ConstMethodIntr(
+            signature=Union[
+                Fun[[SortedSet[T0], Iterable[T0]], SortedSet[T0]],
+                Fun[[SortedSet[T0], Iterable[T0], Iterable[T0]], SortedSet[T0]],
+                Fun[[SortedSet[T0], Iterable[T0], Iterable[T0], Iterable[T0]],
+                    SortedSet[T0]],
+            ]
+        ),
+        "update": MethodIntr(update_effects),
+        "intersection": ConstMethodIntr(
+            signature=Union[
+                Fun[[SortedSet[T0], Iterable[T0]], SortedSet[T0]],
+                Fun[[SortedSet[T0], Iterable[T0], Iterable[T0]], SortedSet[T0]],
+                Fun[[SortedSet[T0], Iterable[T0], Iterable[T0], Iterable[T0]],
+                    SortedSet[T0]],
+            ]
+        ),
+        "intersection_update": MethodIntr(update_effects),
+        "difference": ConstMethodIntr(
+            signature=Union[
+                Fun[[SortedSet[T0], Iterable[T0]], SortedSet[T0]],
+                Fun[[SortedSet[T0], Iterable[T0], Iterable[T0]], SortedSet[T0]],
+                Fun[[SortedSet[T0], Iterable[T0], Iterable[T0], Iterable[T0]],
+                    SortedSet[T0]],
+            ]
+        ),
+        "difference_update": MethodIntr(update_effects),
+        "symmetric_difference": ConstMethodIntr(
+            signature=Union[
+                Fun[[SortedSet[T0], Iterable[T0]], SortedSet[T0]],
+                Fun[[SortedSet[T0], Iterable[T0], Iterable[T0]], SortedSet[T0]],
+                Fun[[SortedSet[T0], Iterable[T0], Iterable[T0], Iterable[T0]],
+                    SortedSet[T0]],
+            ]
+        ),
+        "symmetric_difference_update": MethodIntr(update_effects),
     },
     "Exception": {
         "args": AttributeIntr(signature=Fun[[T0], str]),
@@ -4533,6 +4647,30 @@ MODULES = {
         ),
 
     },
+    "sortedcontainers": {
+        "SortedDict": ClassWithReadOnceConstructor(
+            CLASSES['SortedDict'],
+            signature=Union[
+                Fun[[], SortedDict[T0, T1]],
+                Fun[[Dict[T0, T1]], SortedDict[T0, T1]],
+                Fun[[Iterable[Tuple[T0, T1]]], SortedDict[T0, T1]],
+            ],
+        ),
+        "SortedList": ClassWithReadOnceConstructor(
+            CLASSES['SortedList'],
+            signature=Union[
+                Fun[[], SortedList[T0]],
+                Fun[[Iterable[T0]], SortedList[T0]],
+            ],
+        ),
+        "SortedSet": ClassWithReadOnceConstructor(
+            CLASSES['SortedSet'],
+            signature=Union[
+                Fun[[], SortedSet[T0]],
+                Fun[[Iterable[T0]], SortedSet[T0]],
+            ],
+        ),
+    },
     "string": {
         "ascii_lowercase": ConstantIntr(signature=str),
         "ascii_uppercase": ConstantIntr(signature=str),
@@ -4556,6 +4694,7 @@ MODULES = {
     },
     # conflicting method names must be listed here
     "__dispatch__": {
+        "add": MethodIntr(signature=Fun[[Iterable[T0], T0], None]),
         "append": MethodIntr(signature=Fun[[List[T0], T0], None]),
         "clear": MethodIntr(signature=Fun[[T0], None]),
         "conjugate": ConstMethodIntr(),
@@ -4568,7 +4707,23 @@ MODULES = {
             ],
             return_range=interval.positive_values
         ),
+        "difference": ConstMethodIntr(
+            signature=Union[
+                Fun[[Iterable[T0], Iterable[T0]], Iterable[T0]],
+                Fun[[Iterable[T0], Iterable[T0], Iterable[T0]], Iterable[T0]],
+                Fun[[Iterable[T0], Iterable[T0], Iterable[T0], Iterable[T0]],
+                    Iterable[T0]],
+            ]
+        ),
+        "difference_update": MethodIntr(update_effects),
+        "discard": MethodIntr(signature=Fun[[Iterable[T0], T0], None]),
         "extend": MethodIntr(signature=Fun[[List[T0], Iterable[T0]], None]),
+        "get": ConstMethodIntr(
+            signature=Union[
+                Fun[[Dict[T0, T1], T0], Optional[T1]],
+                Fun[[Dict[T0, T1], T0, T1], T1],
+            ],
+        ),
         "index": ConstMethodIntr(
             signature=Union[
                 Fun[[Iterable[T0], T0], int],
@@ -4578,12 +4733,54 @@ MODULES = {
             return_range=interval.positive_values
         ),
         "insert": MethodIntr(signature=Fun[[List[T0], int, T0], None]),
+        "intersection": ConstMethodIntr(
+            signature=Union[
+                Fun[[Iterable[T0], Iterable[T0]], Iterable[T0]],
+                Fun[[Iterable[T0], Iterable[T0], Iterable[T0]], Iterable[T0]],
+                Fun[[Iterable[T0], Iterable[T0], Iterable[T0], Iterable[T0]],
+                    Iterable[T0]],
+            ]
+        ),
+        "intersection_update": MethodIntr(update_effects),
+        "symmetric_difference": ConstMethodIntr(
+            signature=Union[
+                Fun[[Iterable[T0], Iterable[T0]], Iterable[T0]],
+                Fun[[Iterable[T0], Iterable[T0], Iterable[T0]], Iterable[T0]],
+                Fun[[Iterable[T0], Iterable[T0], Iterable[T0], Iterable[T0]],
+                    Iterable[T0]],
+            ]
+        ),
+        "symmetric_difference_update": MethodIntr(update_effects),
+        "items": ConstMethodIntr(
+            signature=Fun[[Dict[T0, T1]], List[Tuple[T0, T1]]]),
+        "keys": ConstMethodIntr(signature=Fun[[Dict[T0, T1]], List[T0]]),
         "pop": MethodIntr(),
-        "remove": MethodIntr(),
+        "popitem": MethodIntr(
+            signature=Fun[[Dict[T0, T1]], Tuple[T0, T1]]),
+        "remove": MethodIntr(signature=Fun[[Iterable[T0], T0], None]),
         "reverse": MethodIntr(),
+        "setdefault": MethodIntr(
+            signature=Union[
+                Fun[[Dict[T0, T1], T0, T1], T1],
+                Fun[[Dict[T0, T1], T0], T1]
+            ],
+            return_alias=lambda args: {
+                ast.Subscript(arg0, arg1, ast.Load())
+                              for arg0 in args[0]
+                              for arg1 in args[1]
+            }.union(args[2] if len(args) == 3 else set())
+        ),
         "sort": MethodIntr(),
         "tolist": ConstMethodIntr(),
         "update": MethodIntr(update_effects),
+        "union": ConstMethodIntr(
+            signature=Union[
+                Fun[[Iterable[T0], Iterable[T0]], Iterable[T0]],
+                Fun[[Iterable[T0], Iterable[T0], Iterable[T0]], Iterable[T0]],
+                Fun[[Iterable[T0], Iterable[T0], Iterable[T0], Iterable[T0]],
+                    Iterable[T0]],
+            ]),
+        "values": ConstMethodIntr(signature=Fun[[Dict[T0, T1]], List[T1]]),
     },
 }
 
@@ -4766,7 +4963,7 @@ def save_method(elements, module_path):
                                                                 signature))
 
             if elem in methods and module_path[0] != '__dispatch__':
-                assert elem in MODULES['__dispatch__']
+                assert elem in MODULES['__dispatch__'], elem
                 path = ('__dispatch__',)
                 methods[elem] = (path, MODULES['__dispatch__'][elem])
             else:

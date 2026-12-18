@@ -367,6 +367,25 @@ def foo():
         ref = init
         self.check_ast(init, ref, ["pythran.optimizations.ForwardSubstitution"])
 
+    def test_forwarding_arg_effect_on_subscript(self):
+        init = """
+        def inc(l):
+            l[0] += 1
+        def foo():
+            s = [[0]]
+            a = s[0][0]
+            inc(s[0])
+            return a"""
+        ref = """def inc(l):
+    l[0] += 1
+    return None
+def foo():
+    s = [[0]]
+    a = s[0][0]
+    inc(s[0])
+    return a"""
+        self.check_ast(init, ref, ["pythran.optimizations.ForwardSubstitution"])
+
     def test_full_unroll0(self):
         init = """
 def full_unroll0():

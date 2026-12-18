@@ -355,6 +355,11 @@ class LazynessAnalysis(FunctionAnalysis[ArgumentEffects, Aliases, PureExpression
                     if arg and len(args) > i:
                         if isinstance(args[i], ast.Name):
                             self.modify(args[i].id)
+                        elif isinstance(args[i], ast.Subscript):
+                            # modifying `x[i]' modifies `x'
+                            var = get_variable(args[i])
+                            if isinstance(var, ast.Name):
+                                self.modify(var.id)
             elif isinstance(fun, ast.Name):
                 # it may be a variable to a function. Lazyness will be compute
                 # correctly thanks to aliasing

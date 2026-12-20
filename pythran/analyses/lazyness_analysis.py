@@ -107,7 +107,15 @@ class LazynessAnalysis(FunctionAnalysis[ArgumentEffects, Aliases, PureExpression
         self.in_omp = set()
         self.name_to_nodes = dict()
 
-    def modify(self, name):
+    def modify(self, node):
+        if isinstance(node, ast.Name):
+            name = node.id
+        elif isinstance(node, ast.Subscript) or isattr(node):
+            # modifying `x[i]' modifies `x'
+            var = get_variable(node)
+            return self.modify(node)
+        else:
+            return
         # if we modify a variable, all variables that needed it
         # to be compute are dead and its aliases too
         dead_vars = [var for var, deps in self.use.items() if name in deps]
@@ -116,6 +124,7 @@ class LazynessAnalysis(FunctionAnalysis[ArgumentEffects, Aliases, PureExpression
             dead_aliases = [alias.id for alias in self.name_to_nodes[var]
                             if isinstance(alias, ast.Name)]
             self.dead.update(dead_aliases)
+        return name
 
     def assign_to(self, node, from_):
         if isinstance(node, ast.Name):
@@ -133,10 +142,10 @@ class LazynessAnalysis(FunctionAnalysis[ArgumentEffects, Aliases, PureExpression
         if not pre_loop[1]:
             self.pre_loop_count[node.id] = (pre_loop[0], True)
         # note this variable as modified
-        self.modify(node.id)
+        node_name = self.modify(node)
         # prepare a new variable count
-        self.name_count[node.id] = 0
-        self.use[node.id] = set(from_)
+        self.name_count[node_name] = 0
+        self.use[node_name] = set(from_)
 
     def visit(self, node):
         old_omp = self.in_omp
@@ -171,20 +180,13 @@ class LazynessAnalysis(FunctionAnalysis[ArgumentEffects, Aliases, PureExpression
             ids = set()
         targets = node.targets if isinstance(node, ast.Assign) else (node.target,)
         for target in targets:
+            modified_name = self.modify(var_name)
+            if modified_name is None:
+                raise PythranSyntaxError("Assign to unknown node", node)
+            if node.value not in self.pure_expressions:
+                self.result[target.id] = LazynessAnalysis.INF
             if isinstance(target, ast.Name):
                 self.assign_to(target, ids)
-                if node.value not in self.pure_expressions:
-                    self.result[target.id] = LazynessAnalysis.INF
-            elif isinstance(target, (ast.Subscript)) or isattr(target):
-                # if we modify just a part of a variable, it can't be lazy
-                var_name = get_variable(target)
-                if isinstance(var_name, ast.Name):
-                    # variable is modified so other variables that use it dies
-                    self.modify(var_name.id)
-                    # and this variable can't be lazy
-                    self.result[var_name.id] = LazynessAnalysis.INF
-            else:
-                raise PythranSyntaxError("Assign to unknown node", node)
 
     visit_AnnAssign = visit_Assign
 
@@ -192,19 +194,10 @@ class LazynessAnalysis(FunctionAnalysis[ArgumentEffects, Aliases, PureExpression
         md.visit(self, node)
         # augassigned variable can't be lazy
         self.visit(node.value)
-        if isinstance(node.target, ast.Name):
-            # variable is modified so other variables that use it dies
-            self.modify(node.target.id)
-            # and this variable can't be lazy
-            self.result[node.target.id] = LazynessAnalysis.INF
-        elif isinstance(node.target, ast.Subscript) or isattr(node.target):
-            var_name = get_variable(node.target)
-            # variable is modified so other variables that use it dies
-            self.modify(var_name.id)
-            # and this variable can't be lazy
-            self.result[var_name.id] = LazynessAnalysis.INF
-        else:
+        modified_name = self.modify(node.target)
+        if modified_name is None:
             raise PythranSyntaxError("AugAssign to unknown node", node)
+        self.result[modified_name] = LazynessAnalysis.INF
 
     def visit_Name(self, node):
         if isinstance(node.ctx, ast.Load) and node.id in self.use:
@@ -353,13 +346,7 @@ class LazynessAnalysis(FunctionAnalysis[ArgumentEffects, Aliases, PureExpression
                 for i, arg in enumerate(self.argument_effects[fun]):
                     # check len of args as default is 11 args
                     if arg and len(args) > i:
-                        if isinstance(args[i], ast.Name):
-                            self.modify(args[i].id)
-                        elif isinstance(args[i], ast.Subscript):
-                            # modifying `x[i]' modifies `x'
-                            var = get_variable(args[i])
-                            if isinstance(var, ast.Name):
-                                self.modify(var.id)
+                        self.modify(args[i])
             elif isinstance(fun, ast.Name):
                 # it may be a variable to a function. Lazyness will be compute
                 # correctly thanks to aliasing

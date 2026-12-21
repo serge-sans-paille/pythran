@@ -191,11 +191,11 @@ namespace types
   };
 
   template <class A>
-  struct has_buffer<numpy_iexpr<A>> : has_buffer<A> {
+  struct has_buffer<numpy_iexpr<A>> : has_buffer<std::decay_t<A>> {
   };
 
   template <class A, class... S>
-  struct has_buffer<numpy_gexpr<A, S...>> : has_buffer<A> {
+  struct has_buffer<numpy_gexpr<A, S...>> : has_buffer<std::decay_t<A>> {
   };
 
 } // namespace types

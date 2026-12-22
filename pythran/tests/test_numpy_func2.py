@@ -299,7 +299,7 @@ class TestNumpyFunc2(TestEnv):
                   numpy.arange(12,dtype=numpy.float32),
                   numpy.arange(7,dtype=float),
                   np_convolve_11=[NDArray[numpy.float32,:],NDArray[float,:]])
-        
+
     def test_copy0(self):
         code= '''
 def test_copy0(x):

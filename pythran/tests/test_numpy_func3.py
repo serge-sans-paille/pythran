@@ -422,6 +422,28 @@ class TestNumpyFunc3(TestEnv):
                       np_dot31=[NDArray[numpy.float32,:]])
 
     @unittest.skipIf(cfg.get('compiler', 'blas') == 'none', "blas required")
+    def test_dot32(self):
+        ''' 1d x 1d, gexpr'''
+        self.run_test("""
+        def np_dot32(x):
+            import numpy  as np
+            return np.dot(x[::-1][::2], x[::-1][::2])
+        """,
+                      numpy.arange(24., dtype=numpy.float32),
+                      np_dot32=[NDArray[numpy.float32,:]])
+
+    @unittest.skipIf(cfg.get('compiler', 'blas') == 'none', "blas required")
+    def test_dot33(self):
+        ''' 1d x 1d, gexpr'''
+        self.run_test("""
+        def np_dot33(x):
+            import numpy  as np
+            return np.dot(x[::2][::-1], x[::2][::-1])
+        """,
+                      numpy.arange(24., dtype=numpy.float32),
+                      np_dot33=[NDArray[numpy.float32,:]])
+
+    @unittest.skipIf(cfg.get('compiler', 'blas') == 'none', "blas required")
     def test_vdot0(self):
         self.run_test("""
         def np_vdot0(x, y):

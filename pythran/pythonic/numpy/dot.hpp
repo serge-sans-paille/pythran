@@ -3,7 +3,7 @@
 
 #include "pythonic/include/numpy/dot.hpp"
 
-#include "pythonic/numpy/asarray.hpp"
+#include "pythonic/numpy/ascontiguousarray.hpp"
 #include "pythonic/numpy/multiply.hpp"
 #include "pythonic/numpy/sum.hpp"
 #include "pythonic/types/ndarray.hpp"
@@ -1171,7 +1171,7 @@ namespace numpy
       return BLAS_MANGLE(cblas_sdot)(e.size(), blas_buffer(e), e.template strides<0>(),
                                      blas_buffer(f), f.template strides<0>());
     } else {
-      return dot(asarray(e), asarray(f));
+      return dot(ascontiguousarray(e), ascontiguousarray(f));
     }
   }
 
@@ -1187,7 +1187,7 @@ namespace numpy
       return BLAS_MANGLE(cblas_ddot)(e.size(), blas_buffer(e), e.template strides<0>(),
                                      blas_buffer(f), f.template strides<0>());
     } else {
-      return dot(asarray(e), asarray(f));
+      return dot(ascontiguousarray(e), ascontiguousarray(f));
     }
   }
 
@@ -1207,7 +1207,7 @@ namespace numpy
        &out);
       return out;
     } else {
-      return dot(asarray(e), asarray(f));
+      return dot(ascontiguousarray(e), ascontiguousarray(f));
     }
   }
 
@@ -1227,7 +1227,7 @@ namespace numpy
        &out);
       return out;
     } else {
-      return dot(asarray(e), asarray(f));
+      return dot(ascontiguousarray(e), ascontiguousarray(f));
     }
   }
 

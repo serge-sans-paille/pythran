@@ -191,19 +191,6 @@ namespace types
     using type = T;
   };
 
-  /* helper that yields true if the first slice of a pack is a contiguous
-   * slice
-   */
-  template <class... S>
-  struct is_contiguous {
-    static const bool value = false;
-  };
-
-  template <class... S>
-  struct is_contiguous<cstride_normalized_slice<1>, S...> {
-    static const bool value = true;
-  };
-
   /* numpy_gexpr factory
    *
    * replaces the constructor, in order to properly merge gexpr composition

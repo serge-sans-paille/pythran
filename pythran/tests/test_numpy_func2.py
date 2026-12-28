@@ -214,6 +214,20 @@ class TestNumpyFunc2(TestEnv):
                   np_correlate_11=[NDArray[numpy.float32,:],NDArray[float,:]])
 
     @unittest.skipIf(cfg.get('compiler', 'blas') == 'none', "blas required")
+    def test_correlate_12(self):
+        self.run_test("def np_correlate_12(a,b):\n from numpy import correlate\n return correlate(a,b,'same')",
+                  numpy.arange(8,dtype=float),
+                  numpy.arange(8,dtype=float),
+                  np_correlate_12=[NDArray[float,:],NDArray[float,:]])
+
+    @unittest.skipIf(cfg.get('compiler', 'blas') == 'none', "blas required")
+    def test_correlate_13(self):
+        self.run_test("def np_correlate_13(a,b):\n from numpy import correlate\n return correlate(a,b,'same')",
+                  numpy.arange(8.) + 1j*numpy.arange(8.),
+                  numpy.arange(8.) + 2j*numpy.arange(8.),
+                  np_correlate_13=[NDArray[complex,:],NDArray[complex,:]])
+
+    @unittest.skipIf(cfg.get('compiler', 'blas') == 'none', "blas required")
     def test_convolve_1(self):
         self.run_test("def np_convolve_1(a,b):\n from numpy import convolve\n return convolve(a,b)",
                       numpy.arange(10,dtype=float),
@@ -299,6 +313,27 @@ class TestNumpyFunc2(TestEnv):
                   numpy.arange(12,dtype=numpy.float32),
                   numpy.arange(7,dtype=float),
                   np_convolve_11=[NDArray[numpy.float32,:],NDArray[float,:]])
+
+    @unittest.skipIf(cfg.get('compiler', 'blas') == 'none', "blas required")
+    def test_convolve_12(self):
+        self.run_test("def np_convolve_12(a,b):\n from numpy import convolve\n return convolve(a,b,'same')",
+                  numpy.arange(8,dtype=float),
+                  numpy.arange(8,dtype=float),
+                  np_convolve_12=[NDArray[float,:],NDArray[float,:]])
+
+    @unittest.skipIf(cfg.get('compiler', 'blas') == 'none', "blas required")
+    def test_convolve_13(self):
+        self.run_test("def np_convolve_13(a,b):\n from numpy import convolve\n return convolve(a,b,'same')",
+                  numpy.arange(8,dtype=float),
+                  numpy.arange(11,dtype=float),
+                  np_convolve_13=[NDArray[float,:],NDArray[float,:]])
+
+    @unittest.skipIf(cfg.get('compiler', 'blas') == 'none', "blas required")
+    def test_convolve_14(self):
+        self.run_test("def np_convolve_14(a,b):\n from numpy import convolve\n return convolve(a,b,'same')",
+                  numpy.arange(8.) + 1j*numpy.arange(8.),
+                  numpy.arange(11.) + 2j*numpy.arange(11.),
+                  np_convolve_14=[NDArray[complex,:],NDArray[complex,:]])
 
     def test_copy0(self):
         code= '''

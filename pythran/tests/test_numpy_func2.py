@@ -228,6 +228,13 @@ class TestNumpyFunc2(TestEnv):
                   np_correlate_13=[NDArray[complex,:],NDArray[complex,:]])
 
     @unittest.skipIf(cfg.get('compiler', 'blas') == 'none', "blas required")
+    def test_correlate_14(self):
+        self.run_test("def np_correlate_14(a,b):\n from numpy import correlate\n return correlate(a,b)",
+                  numpy.array([1, 2, 3]),
+                  numpy.array([0.5, 0.5]),
+                  np_correlate_14=[NDArray[int,:],NDArray[float,:]])
+
+    @unittest.skipIf(cfg.get('compiler', 'blas') == 'none', "blas required")
     def test_convolve_1(self):
         self.run_test("def np_convolve_1(a,b):\n from numpy import convolve\n return convolve(a,b)",
                       numpy.arange(10,dtype=float),
@@ -334,6 +341,13 @@ class TestNumpyFunc2(TestEnv):
                   numpy.arange(8.) + 1j*numpy.arange(8.),
                   numpy.arange(11.) + 2j*numpy.arange(11.),
                   np_convolve_14=[NDArray[complex,:],NDArray[complex,:]])
+
+    @unittest.skipIf(cfg.get('compiler', 'blas') == 'none', "blas required")
+    def test_convolve_15(self):
+        self.run_test("def np_convolve_15(a,b):\n from numpy import convolve\n return convolve(a,b)",
+                  numpy.array([1, 2, 3], dtype=numpy.int64),
+                  numpy.array([0.5, 0.5], dtype=numpy.float64),
+                  np_convolve_15=[NDArray[numpy.int64,:],NDArray[numpy.float64,:]])
 
     def test_copy0(self):
         code= '''

@@ -14,7 +14,7 @@ namespace numpy
 {
 
   template <class A, class B>
-  types::ndarray<typename A::dtype, types::pshape<long>>
+  types::ndarray<typename __combined<typename A::dtype, typename B::dtype>::type, types::pshape<long>>
   do_correlate(A const &inA, B const &inB, types::str const &type, int out_inc)
   // out_inc is used to indicate the inputs were swapped, which means that the
   // output must be time reversed and conjugated
@@ -94,8 +94,8 @@ namespace numpy
   }
 
   template <class A, class B>
-  types::ndarray<typename A::dtype, types::pshape<long>> correlate(A const &inA, B const &inB,
-                                                                   types::str const &type)
+  types::ndarray<typename __combined<typename A::dtype, typename B::dtype>::type, types::pshape<long>>
+  correlate(A const &inA, B const &inB, types::str const &type)
   {
     long NA = inA.template shape<0>();
     long NB = inB.template shape<0>();

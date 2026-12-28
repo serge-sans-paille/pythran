@@ -100,8 +100,9 @@ namespace numpy
     long NA = inA.template shape<0>();
     long NB = inB.template shape<0>();
     // If inB is longer than inA, swap them, but time-reverse and conjugate the
-    // output (-1 flag)
-    if (NA > NB) {
+    // output (-1 flag). As in numpy, inputs of equal length are not swapped: with
+    // an even length, reversing the output of "same" would shift it by one.
+    if (NA >= NB) {
       auto inB_conj = functor::conjugate{}(inB);
       return do_correlate(inA, inB_conj, type, 1);
     } else {

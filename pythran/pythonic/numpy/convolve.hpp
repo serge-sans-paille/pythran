@@ -17,6 +17,9 @@ namespace numpy
   types::ndarray<typename A::dtype, types::pshape<long>> convolve(A const &inA, B const &inB,
                                                                   U type)
   {
+    // As in numpy, swap the arguments if inB is longer than inA.
+    if (inB.size() > inA.size())
+      return convolve(inB, inA, type);
     auto inB_flipped = functor::flip{}(inB, 0);
     auto inB_flip_conj = functor::conjugate{}(inB_flipped);
     return functor::correlate{}(inA, inB_flip_conj, type);

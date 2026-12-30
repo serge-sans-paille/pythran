@@ -570,6 +570,16 @@ def test_copy0(x):
     def test_ascontiguousarray0(self):
         self.run_test("def np_ascontiguousarray0(a):\n from numpy import ascontiguousarray\n return ascontiguousarray(a)", (1,2,3), np_ascontiguousarray0=[Tuple[int, int, int]])
 
+    def test_ascontiguousarray_strided_copy(self):
+        code = """
+def ascontiguousarray_strided_copy(a):
+    from numpy import ascontiguousarray
+    result = ascontiguousarray(a[::2])
+    result[1] = -1
+    return a, result"""
+        self.run_test(code, numpy.arange(6),
+                      ascontiguousarray_strided_copy=[NDArray[int, :]])
+
     def test_asarray_chkfinite0(self):
         self.run_test("def np_asarray_chkfinite0(a):\n from numpy import asarray_chkfinite\n return asarray_chkfinite(a)", (1,2,3), np_asarray_chkfinite0=[Tuple[int, int, int]])
 

@@ -10,6 +10,14 @@ PYTHONIC_NS_BEGIN
 namespace types
 {
 
+  template <class T>
+  struct is_numpy_iexpr : std::false_type {
+  };
+
+  template <class A>
+  struct is_numpy_iexpr<numpy_iexpr<A>> : std::true_type {
+  };
+
   /* helper to count new axis
    */
   template <class... T>
@@ -585,6 +593,16 @@ namespace types
     // accept reference and non reference version of Argp
     numpy_gexpr(numpy_gexpr<Argp, S...> const &other);
 
+    template <class Argp,
+              std::enable_if_t<sizeof...(S) == 1 &&
+                                   (std::is_same_v<S, cstride_normalized_slice<1>> && ...) &&
+                                   std::is_same_v<Arg, typename assignable<numpy_iexpr<Argp>>::type>,
+                               int> = 0>
+    numpy_gexpr(numpy_iexpr<Argp> const &other)
+        : numpy_gexpr(Arg(other), S(0, other.size())...)
+    {
+    }
+
     template <size_t J, class Slice>
     std::enable_if_t<is_normalized_slice<Slice>::value, void>
     init_shape(Slice const &s, utils::int_<1>, utils::int_<J>);
@@ -663,7 +681,7 @@ namespace types
     numpy_gexpr &operator=(numpy_gexpr const &expr) &&;
 
     template <class Argp>
-    numpy_gexpr &operator=(numpy_gexpr<Argp, S...> const &expr);
+    numpy_gexpr &operator=(numpy_gexpr<Argp, S...> const &expr) &;
 
     template <class Op, class E>
     std::enable_if_t<may_overlap_gexpr<E>::value, numpy_gexpr &> update_(E const &expr);

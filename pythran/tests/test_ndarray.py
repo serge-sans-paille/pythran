@@ -1186,6 +1186,32 @@ def complex_conversion0(x):
             3,
             reassign_gexpr=[NDArray[float, :], int])
 
+    def test_reassign_iexpr_to_gexpr(self):
+        code = """
+            import numpy as np
+            def reassign_iexpr_to_gexpr(a, k):
+                x = a[0]
+                if k:
+                    x = x[1:]
+                return np.sum(x), a
+        """
+        for k in (0, 1):
+            self.run_test(code, numpy.arange(24.).reshape(2, 3, 4), k,
+                          reassign_iexpr_to_gexpr=[NDArray[float, :, :, :], int])
+
+    def test_reassign_iexpr_to_other_gexpr(self):
+        code = """
+            def reassign_iexpr_to_other_gexpr(a, k):
+                x = a[0]
+                if k:
+                    x = a[1][1:]
+                x[0, 0] = -9
+                return x, a
+        """
+        for k in (0, 1):
+            self.run_test(code, numpy.arange(24.).reshape(2, 3, 4), k,
+                          reassign_iexpr_to_other_gexpr=[NDArray[float, :, :, :], int])
+
     def test_fexpr0(self):
         code = '''
             import numpy as np

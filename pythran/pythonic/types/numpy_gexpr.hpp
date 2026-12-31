@@ -511,7 +511,15 @@ namespace types
   template <class Arg, class... S>
   numpy_gexpr<Arg, S...> &numpy_gexpr<Arg, S...>::operator=(numpy_gexpr<Arg, S...> const &expr) &
   {
-    // arg = expr.arg;
+    if constexpr (is_numpy_iexpr<Arg>::value) {
+      // Rebind an owning expression rather than assigning into its view.
+      if (this != &expr) {
+        numpy_gexpr temp(expr);
+        this->~numpy_gexpr();
+        new (this) numpy_gexpr(std::move(temp));
+      }
+      return *this;
+    }
     const_cast<std::decay_t<Arg> &>(arg) = expr.arg;
     slices = expr.slices;
     assert(expr.buffer);
@@ -530,8 +538,14 @@ namespace types
 
   template <class Arg, class... S>
   template <class Argp>
-  numpy_gexpr<Arg, S...> &numpy_gexpr<Arg, S...>::operator=(numpy_gexpr<Argp, S...> const &expr)
+  numpy_gexpr<Arg, S...> &numpy_gexpr<Arg, S...>::operator=(numpy_gexpr<Argp, S...> const &expr) &
   {
+    if constexpr (is_numpy_iexpr<Arg>::value &&
+                  std::is_same_v<typename returnable<Arg>::type, typename returnable<Argp>::type>) {
+      numpy_gexpr temp(expr);
+      this->~numpy_gexpr();
+      return *new (this) numpy_gexpr(std::move(temp));
+    }
     if (buffer == nullptr) {
       // arg = expr.arg;
       const_cast<std::decay_t<Arg> &>(arg) = expr.arg;

@@ -13,6 +13,8 @@
 #include "pythonic/utils/numpy_conversion.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <type_traits>
 
 PYTHONIC_NS_BEGIN
 
@@ -23,10 +25,22 @@ namespace numpy
     template <class T, class U>
     long searchsorted(U const &a, T const &v, bool left)
     {
+      auto end = a.end();
+      // NumPy orders NaNs after all other floating-point values.
+      if constexpr (std::is_floating_point_v<std::decay_t<decltype(*a.begin())>>) {
+        // Find the first NaN without requiring a default-constructible iterator.
+        if (a.begin() != end && std::isnan(*(end + (-1))))
+          end = std::lower_bound(a.begin(), end, true,
+                                 [](auto x, bool) { return !std::isnan(x); });
+      }
+      if constexpr (std::is_floating_point_v<std::decay_t<T>>) {
+        if (std::isnan(v))
+          return (left ? end : a.end()) - a.begin();
+      }
       if (left)
-        return std::lower_bound(a.begin(), a.end(), v) - a.begin();
+        return std::lower_bound(a.begin(), end, v) - a.begin();
       else
-        return std::upper_bound(a.begin(), a.end(), v) - a.begin();
+        return std::upper_bound(a.begin(), end, v) - a.begin();
     }
 
     bool issearchsortedleft(types::str const &side)

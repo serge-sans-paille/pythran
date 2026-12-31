@@ -9,6 +9,8 @@
 #include "pythonic/types/ndarray.hpp"
 #include "pythonic/utils/functor.hpp"
 
+#include <type_traits>
+
 PYTHONIC_NS_BEGIN
 namespace numpy
 {
@@ -18,8 +20,11 @@ namespace numpy
     template <class T0, class T1>
     bool isclose(T0 const &u, T1 const &v, double rtol, double atol, bool equal_nan)
     {
-      if (functor::isfinite()(u) && functor::isfinite()(v))
-        return functor::abs()(u - v) <= (atol + rtol * functor::abs()(v));
+      // NumPy promotes the reference operand to an inexact type first.
+      using reference_type = std::conditional_t<std::is_integral_v<T1>, double, T1>;
+      reference_type const reference = v;
+      if (functor::isfinite()(u) && functor::isfinite()(reference))
+        return functor::abs()(u - reference) <= (atol + rtol * functor::abs()(reference));
       else if (functor::isnan()(u) && functor::isnan()(v))
         return equal_nan;
       else

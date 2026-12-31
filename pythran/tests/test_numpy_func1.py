@@ -318,6 +318,36 @@ class TestNumpyFunc1(TestEnv):
                       numpy.array([[-1.01, 1e-10+1e-11, -0, 7.],[9., 1e-10, 0., float('NaN')]]),
                       np_isclose7=[NDArray[float,:], NDArray[float,:,:]])
 
+    def test_isclose_uint32(self):
+        self.run_test("def np_isclose_uint32(a, b): import numpy as np; return np.isclose(a, b, rtol=0., atol=2.)",
+                      numpy.array([1, 2, 100, 10, 12, 1], dtype=numpy.uint32),
+                      numpy.array([2, 1, 102, 12, 10, 4], dtype=numpy.uint32),
+                      np_isclose_uint32=[NDArray[numpy.uint32,:], NDArray[numpy.uint32,:]])
+
+    def test_isclose_uint64(self):
+        self.run_test("def np_isclose_uint64(a, b): import numpy as np; return np.isclose(a, b, rtol=0., atol=2.)",
+                      numpy.array([1, 2, 100, 10, 12, 1, 2**53, 2**64-1], dtype=numpy.uint64),
+                      numpy.array([2, 1, 102, 12, 10, 4, 2**53+1, 2**64-3], dtype=numpy.uint64),
+                      np_isclose_uint64=[NDArray[numpy.uint64,:], NDArray[numpy.uint64,:]])
+
+    def test_isclose_mixed_relative(self):
+        self.run_test("def np_isclose_mixed_relative(a, b): import numpy as np; return np.isclose(a, b, rtol=0.1, atol=0.)",
+                      numpy.array([9, 10, -1, 2**53+1], dtype=numpy.int64),
+                      numpy.array([10, 9, 0, 2**53], dtype=numpy.uint64),
+                      np_isclose_mixed_relative=[NDArray[numpy.int64,:], NDArray[numpy.uint64,:]])
+
+    def test_isclose_signed_extremes(self):
+        self.run_test("def np_isclose_signed_extremes(a, b): import numpy as np; return np.isclose(a, b, rtol=0., atol=0.)",
+                      numpy.array([-2**63, 2**63-1, 2**53+1], dtype=numpy.int64),
+                      numpy.array([2**63-1, -2**63, 2**53], dtype=numpy.int64),
+                      np_isclose_signed_extremes=[NDArray[numpy.int64,:], NDArray[numpy.int64,:]])
+
+    def test_isclose_complex_equal_nan(self):
+        self.run_test("def np_isclose_complex_equal_nan(a, b): import numpy as np; return np.isclose(a, b, equal_nan=True)",
+                      numpy.array([1+2j, complex(float('nan'), 0), complex(float('inf'), 0), 2+3j]),
+                      numpy.array([1+2j, complex(float('nan'), 1), complex(float('inf'), 0), 2+4j]),
+                      np_isclose_complex_equal_nan=[NDArray[complex,:], NDArray[complex,:]])
+
     def test_remainder0(self):
         self.run_test("def np_remainder0(u, v): from numpy import remainder; return remainder(u, v)",
                       numpy.array([9., 9., -9., -9.]),

@@ -438,6 +438,19 @@ template <class E, class Arg, class... S>
 struct __combined<pythonic::types::numpy_iexpr<E>, pythonic::types::numpy_gexpr<Arg, S...>> {
   using type = pythonic::types::numpy_iexpr<E>;
 };
+
+template <class E, class Arg>
+struct __combined<pythonic::types::numpy_iexpr<E>,
+                  pythonic::types::numpy_gexpr<pythonic::types::numpy_iexpr<Arg>,
+                                              pythonic::types::cstride_normalized_slice<1>>> {
+  // A contiguous slice can represent both the whole indexed view and its subview.
+  using lhs = pythonic::types::numpy_iexpr<E>;
+  using lhs_arg = typename pythonic::assignable<lhs>::type;
+  using rhs_arg = typename pythonic::assignable<pythonic::types::numpy_iexpr<Arg>>::type;
+  using type = std::conditional_t<
+      std::is_same_v<lhs_arg, rhs_arg>,
+      pythonic::types::numpy_gexpr<lhs_arg, pythonic::types::cstride_normalized_slice<1>>, lhs>;
+};
 template <class E0, class E1>
 struct __combined<pythonic::types::numpy_iexpr<E0>, pythonic::types::numpy_iexpr<E1>> {
   using type = pythonic::types::numpy_iexpr<typename __combined<E0, E1>::type>;

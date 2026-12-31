@@ -820,6 +820,40 @@ def np_ravel3(v):
     def test_searchsorted0(self):
         self.run_test("def np_searchsorted0(x): from numpy import searchsorted; return x.searchsorted(3, 'right')", numpy.arange(6), np_searchsorted0=[NDArray[int,:]])
 
+    def test_searchsorted_nan(self):
+        code = """def np_searchsorted_nan(x, q):
+            import numpy as np
+            return (np.searchsorted(x, q), np.searchsorted(x, q, 'right'),
+                    np.searchsorted(x, q[3]), np.searchsorted(x, q[3], 'right'),
+                    np.searchsorted(x, q[-1]), np.searchsorted(x, q[-1], 'right'))
+        """
+        q = numpy.array([-1., 0., 1.5, 2., 3., 4., numpy.nan])
+        for x in (numpy.array([0., 1., 2., numpy.nan, numpy.nan]),
+                  numpy.array([0., 1., 2.]), numpy.array([numpy.nan, numpy.nan]),
+                  numpy.array([-numpy.inf, 0., numpy.inf, numpy.nan]),
+                  numpy.array([], dtype=float)):
+            self.run_test(code, x, q, np_searchsorted_nan=[NDArray[float,:], NDArray[float,:]])
+
+    def test_searchsorted_nan_mixed_types(self):
+        self.run_test("""def np_searchsorted_nan_mixed(x, q):
+            import numpy as np
+            return (np.searchsorted(x, q), np.searchsorted(x, q, 'right'))
+        """, numpy.array([0, 1, 2]), numpy.array([1., numpy.nan]),
+                      np_searchsorted_nan_mixed=[NDArray[int,:], NDArray[float,:]])
+        self.run_test("""def np_searchsorted_nan_mixed_float(x, q):
+            import numpy as np
+            return (np.searchsorted(x, q), np.searchsorted(x, q, 'right'))
+        """, numpy.array([0., 1., numpy.nan], dtype=numpy.float32), numpy.array([1, 2]),
+                      np_searchsorted_nan_mixed_float=[NDArray[numpy.float32,:], NDArray[int,:]])
+
+    def test_searchsorted_nan_slice(self):
+        self.run_test("""def np_searchsorted_nan_slice(x, q):
+            import numpy as np
+            return (np.searchsorted(x[::2], q), np.searchsorted(x[::2], q, 'right'))
+        """, numpy.array([0., -1., 1., -1., numpy.nan, -1.]),
+                      numpy.array([1., 2., numpy.nan]),
+                      np_searchsorted_nan_slice=[NDArray[float,:], NDArray[float,:]])
+
     def test_rot904(self):
         self.run_test("def np_rot904(x): from numpy import rot90; return rot90(x, 4)", numpy.arange(24).reshape(2,3,4), np_rot904=[NDArray[int, :, :, :]])
 
